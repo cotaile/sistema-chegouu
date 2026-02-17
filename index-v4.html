@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Chegouu - Gestão Farmacêutica</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="./css/estilo.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./db/config.js"></script>
+  </head>
+  <body>
+    <div id="toast-container"></div>
+
+    <div
+      id="login-screen"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 30px;
+      "
+    >
+      <div style="width: 100%; max-width: 300px; margin: 0 auto 10px auto">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 130">
+          <defs>
+            <style>
+              .cor-destaque {
+                fill: #00c9a7;
+              }
+              .cor-texto {
+                fill: #2d3e50;
+              }
+              .fonte-logo {
+                font-family: "Arial Rounded MT Bold", sans-serif;
+                font-weight: bold;
+              }
+            </style>
+          </defs>
+          <g transform="translate(30, 35)">
+            <rect
+              x="0"
+              y="22"
+              width="18"
+              height="12"
+              rx="6"
+              class="cor-destaque"
+            />
+            <rect
+              x="24"
+              y="16"
+              width="32"
+              height="24"
+              rx="12"
+              class="cor-destaque"
+            />
+            <path
+              class="cor-destaque"
+              d="M138,6H82c-12.15,0-22,9.85-22,22s9.85,22,22,22h56c12.15,0,22-9.85,22-22S150.15,6,138,6z"
+            />
+            <rect x="98" y="6" width="5" height="44" fill="#FFFFFF" />
+          </g>
+          <text x="195" y="88" class="cor-texto fonte-logo" font-size="65">
+            chegouu
+          </text>
+        </svg>
+      </div>
+      <p
+        style="
+          text-align: center;
+          color: var(--text-muted);
+          margin-bottom: 30px;
+        "
+      >
+        Gestão de Farmácia
+      </p>
+      <input
+        type="text"
+        id="login-name"
+        placeholder="Seu Nome (Identificação)"
+        onkeyup="app.checkLoginEnter(event)"
+      />
+      <button class="btn" onclick="app.login()">
+        <i class="bi bi-box-arrow-in-right"></i> Entrar
+      </button>
+    </div>
+
+    <div id="app-screen" class="hidden">
+      <header>
+        <div class="brand">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 130">
+            <defs>
+              <style>
+                .cor-destaque {
+                  fill: #00c9a7;
+                }
+                .cor-texto {
+                  fill: #2d3e50;
+                }
+                .fonte-logo {
+                  font-family:
+                    "Arial Rounded MT Bold", "Helvetica Rounded", Arial,
+                    sans-serif;
+                  font-weight: bold;
+                }
+              </style>
+            </defs>
+            <g transform="translate(30, 35)">
+              <rect
+                x="0"
+                y="22"
+                width="18"
+                height="12"
+                rx="6"
+                class="cor-destaque"
+              />
+              <rect
+                x="24"
+                y="16"
+                width="32"
+                height="24"
+                rx="12"
+                class="cor-destaque"
+              />
+              <path
+                class="cor-destaque"
+                d="M138,6H82c-12.15,0-22,9.85-22,22s9.85,22,22,22h56c12.15,0,22-9.85,22-22S150.15,6,138,6z"
+              />
+              <rect x="98" y="6" width="5" height="44" fill="#FFFFFF" />
+            </g>
+            <text x="195" y="88" class="cor-texto fonte-logo" font-size="65">
+              chegouu
+            </text>
+          </svg>
+        </div>
+
+        <div
+          class="header-user-area"
+          onclick="app.toggleUserMenu(event)"
+          style="
+            font-size: 0.85rem;
+            background: #f0fdfa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #ccfbf1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+          "
+        >
+          <i class="bi bi-person-circle" style="color: var(--primary)"></i>
+          <span id="display-username">--</span>
+          <i
+            class="bi bi-chevron-down"
+            style="font-size: 0.7rem; opacity: 0.6"
+          ></i>
+
+          <div id="user-dropdown" class="user-dropdown-menu">
+            <div class="dropdown-item" onclick="app.switchTab('settings')">
+              <i class="bi bi-gear"></i> Ajustes
+            </div>
+            <div
+              style="height: 1px; background: var(--border); margin: 5px 0"
+            ></div>
+            <div class="dropdown-item danger" onclick="app.logout()">
+              <i class="bi bi-box-arrow-right"></i> Sair do Sistema
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div id="tab-clientes" class="tab-section hidden">
+          <div class="flex-between" style="margin-bottom: 15px">
+            <h2>Clientes</h2>
+            <button
+              class="btn btn-sm"
+              style="width: auto"
+              onclick="app.openClientModal()"
+            >
+              <i class="bi bi-person-plus-fill"></i> Novo
+            </button>
+          </div>
+          <div style="position: relative; margin-bottom: 10px">
+            <i
+              class="bi bi-search"
+              style="
+                position: absolute;
+                left: 12px;
+                top: 12px;
+                color: var(--text-muted);
+              "
+            ></i>
+            <input
+              type="text"
+              id="search-client"
+              class="search-bar"
+              placeholder="Buscar nome ou telefone..."
+              onkeyup="app.renderClients()"
+              style="padding-left: 38px; margin-bottom: 0"
+            />
+          </div>
+          <div id="clients-list"></div>
+        </div>
+
+        <div id="tab-reposicao" class="tab-section">
+          <div
+            class="card"
+            style="
+              background: linear-gradient(135deg, #00c9a7, #00967d);
+              color: white;
+              border: none;
+            "
+          >
+            <h3 style="display: flex; align-items: center; gap: 8px">
+              <i class="bi bi-box-seam"></i> Reposição
+            </h3>
+            <p style="opacity: 0.9; font-size: 0.9rem; margin-bottom: 15px">
+              O que chegou hoje?
+            </p>
+            <select
+              id="reposition-select"
+              onchange="app.onRepositionSelectChange()"
+              style="border: none; color: #1e293b"
+            ></select>
+            <div class="divider">OU</div>
+            <div style="position: relative">
+              <i
+                class="bi bi-search"
+                style="
+                  position: absolute;
+                  left: 12px;
+                  top: 12px;
+                  color: rgba(255, 255, 255, 0.7);
+                "
+              ></i>
+              <input
+                type="text"
+                id="reposition-search"
+                placeholder="Buscar outro produto..."
+                class="search-white-placeholder"
+                oninput="app.onRepositionSearchInput()"
+                style="padding-left: 38px"
+              />
+            </div>
+          </div>
+          <div id="reposition-list">
+            <p
+              style="
+                text-align: center;
+                color: var(--text-muted);
+                margin-top: 40px;
+              "
+            >
+              Selecione ou busque um produto acima.
+            </p>
+          </div>
+        </div>
+
+        <div id="tab-settings" class="tab-section hidden">
+          <h2 style="margin-bottom: 20px">Ajustes & Dados</h2>
+
+          <div id="settings-lock-screen">
+            <div class="lock-icon"><i class="bi bi-shield-lock"></i></div>
+            <h3 style="margin-bottom: 20px">Área Restrita</h3>
+            <div style="text-align: left; width: 100%; margin-bottom: 15px">
+              <label style="font-size: 0.8rem; color: var(--text-muted)"
+                >Usuário</label
+              >
+              <input
+                type="text"
+                id="settings-user"
+                disabled
+                style="background: #e2e8f0; color: #64748b; font-weight: bold"
+                onkeyup="app.checkAccessEnter(event)"
+              />
+            </div>
+            <input
+              type="password"
+              id="settings-pass"
+              placeholder="Senha de Acesso"
+              onkeyup="app.checkAccessEnter(event)"
+            />
+            <button class="btn" onclick="app.unlockSettings()">
+              <i class="bi bi-unlock-fill"></i> Desbloquear
+            </button>
+            <p
+              style="
+                margin-top: 20px;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                cursor: pointer;
+                text-decoration: underline;
+              "
+              onclick="app.switchSettingsUser()"
+            >
+              Entrar com outro usuário
+            </p>
+          </div>
+
+          <div
+            id="settings-content"
+            class="hidden"
+            style="display: flex; flex-direction: column; height: 100%"
+          >
+            <div class="accordions-scroll">
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-products')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-box-seam"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Cadastro de Produtos</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-products" class="accordion-content">
+                  <div style="display: flex; gap: 10px; margin-bottom: 15px">
+                    <input
+                      type="text"
+                      id="new-product-name"
+                      placeholder="Nome do Produto..."
+                      style="margin-bottom: 0"
+                    />
+                    <button
+                      class="btn btn-sm"
+                      onclick="app.addProductSetting()"
+                      style="width: auto"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    id="search-prod-settings"
+                    class="search-bar"
+                    placeholder="Buscar na lista..."
+                    onkeyup="app.renderSettingsProducts()"
+                  />
+                  <div id="settings-products-list" class="scroll-list"></div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-priority')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-star"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Definir Prioridades</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-priority" class="accordion-content">
+                  <p
+                    style="
+                      font-size: 0.85rem;
+                      color: var(--text-muted);
+                      margin-bottom: 10px;
+                    "
+                  >
+                    Marque o que aparece primeiro na reposição.
+                  </p>
+                  <div style="position: relative; margin-bottom: 5px">
+                    <i
+                      class="bi bi-search"
+                      style="
+                        position: absolute;
+                        left: 12px;
+                        top: 12px;
+                        color: var(--text-muted);
+                      "
+                    ></i>
+                    <input
+                      type="text"
+                      id="search-priority"
+                      class="search-bar"
+                      placeholder="Buscar prioridade..."
+                      onkeyup="app.renderSettingsPriority()"
+                      style="padding-left: 38px; margin-bottom: 0"
+                    />
+                  </div>
+                  <div id="settings-priority-list" class="scroll-list"></div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-clients')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-people"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Gerenciar Clientes</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-clients" class="accordion-content">
+                  <input
+                    type="text"
+                    id="search-client-settings"
+                    class="search-bar"
+                    placeholder="Buscar cliente..."
+                    onkeyup="app.renderSettingsClients()"
+                  />
+                  <div id="settings-clients-list" class="scroll-list"></div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-users')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-person-badge"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Gestão de Usuários</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-users" class="accordion-content">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <span style="font-size: 0.8rem; color: var(--text-muted)"
+                      >Acesso à área de Ajustes</span
+                    >
+                    <button
+                      class="btn btn-sm"
+                      style="width: auto"
+                      onclick="app.openUserModal()"
+                    >
+                      <i class="bi bi-plus-lg"></i> Novo
+                    </button>
+                  </div>
+                  <div style="position: relative; margin-bottom: 5px">
+                    <i
+                      class="bi bi-search"
+                      style="
+                        position: absolute;
+                        left: 12px;
+                        top: 12px;
+                        color: var(--text-muted);
+                      "
+                    ></i>
+                    <input
+                      type="text"
+                      id="search-users"
+                      class="search-bar"
+                      placeholder="Buscar usuário..."
+                      onkeyup="app.renderSettingsUsers()"
+                      style="padding-left: 38px; margin-bottom: 0"
+                    />
+                  </div>
+                  <div id="settings-users-list" class="scroll-list"></div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-config')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-sliders"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Mensagem & Automação</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-config" class="accordion-content">
+                  <label
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                      color: var(--text-muted);
+                    "
+                    >Script: Saudação</label
+                  >
+                  <input type="text" id="setting-greeting" />
+                  <label
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                      color: var(--text-muted);
+                    "
+                    >Msg (Preço Normal)</label
+                  >
+                  <textarea id="setting-body-standard" rows="3"></textarea>
+                  <label
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                      color: var(--text-muted);
+                    "
+                    >Msg (Oferta App)</label
+                  >
+                  <textarea id="setting-body-promo" rows="3"></textarea>
+                  <label
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                      color: var(--text-muted);
+                    "
+                    >Script: Despedida</label
+                  >
+                  <input type="text" id="setting-closing" />
+                  <label
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                      color: var(--text-muted);
+                    "
+                    >Desconto (%)</label
+                  >
+                  <input type="number" id="setting-discount" />
+                  <button class="btn btn-outline" onclick="app.saveSettings()">
+                    <i class="bi bi-check-lg"></i> Salvar Configs
+                  </button>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-log')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-card-list"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Log de Sistema</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-log" class="accordion-content">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: flex-end;
+                      margin-bottom: 15px;
+                    "
+                  >
+                    <div style="flex: 1">
+                      <label
+                        style="font-size: 0.75rem; color: var(--text-muted)"
+                        >De:</label
+                      ><input
+                        type="date"
+                        id="log-date-start"
+                        onchange="app.renderLogs()"
+                        style="margin-bottom: 0"
+                      />
+                    </div>
+                    <div style="flex: 1">
+                      <label
+                        style="font-size: 0.75rem; color: var(--text-muted)"
+                        >Até:</label
+                      ><input
+                        type="date"
+                        id="log-date-end"
+                        onchange="app.renderLogs()"
+                        style="margin-bottom: 0"
+                      />
+                    </div>
+                    <button
+                      class="btn btn-sm btn-outline"
+                      onclick="app.exportLogs('system')"
+                      style="width: auto; height: 46px"
+                    >
+                      <i class="bi bi-file-earmark-spreadsheet"></i> Excel
+                    </button>
+                  </div>
+                  <div class="log-table-container">
+                    <table class="log-table">
+                      <thead>
+                        <tr>
+                          <th>Data/Hora</th>
+                          <th>Atendente</th>
+                          <th>Cliente</th>
+                          <th>Produto</th>
+                        </tr>
+                      </thead>
+                      <tbody id="system-log-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-access-log')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-shield-check"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Log de Acesso (Config)</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-access-log" class="accordion-content">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: flex-end;
+                      margin-bottom: 15px;
+                    "
+                  >
+                    <div style="flex: 1">
+                      <label
+                        style="font-size: 0.75rem; color: var(--text-muted)"
+                        >De:</label
+                      ><input
+                        type="date"
+                        id="access-log-start"
+                        onchange="app.renderAccessLogs()"
+                        style="margin-bottom: 0"
+                      />
+                    </div>
+                    <div style="flex: 1">
+                      <label
+                        style="font-size: 0.75rem; color: var(--text-muted)"
+                        >Até:</label
+                      ><input
+                        type="date"
+                        id="access-log-end"
+                        onchange="app.renderAccessLogs()"
+                        style="margin-bottom: 0"
+                      />
+                    </div>
+                    <button
+                      class="btn btn-sm btn-outline"
+                      onclick="app.exportLogs('access')"
+                      style="width: auto; height: 46px"
+                    >
+                      <i class="bi bi-file-earmark-spreadsheet"></i> Excel
+                    </button>
+                  </div>
+                  <div class="log-table-container">
+                    <table class="log-table">
+                      <thead>
+                        <tr>
+                          <th>Data/Hora</th>
+                          <th>Usuário</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="access-log-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div
+                  class="accordion-header"
+                  onclick="app.toggleAccordion('acc-backup')"
+                >
+                  <span
+                    ><i
+                      class="bi bi-database-down"
+                      style="margin-right: 8px; color: var(--primary)"
+                    ></i>
+                    Backup & Dados</span
+                  >
+                  <i class="bi bi-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-backup" class="accordion-content">
+                  <div style="display: flex; gap: 10px">
+                    <button class="btn btn-outline" onclick="app.backupData()">
+                      <i class="bi bi-download"></i> Baixar
+                    </button>
+                    <button
+                      class="btn btn-outline"
+                      onclick="document.getElementById('import-file').click()"
+                    >
+                      <i class="bi bi-upload"></i> Restaurar
+                    </button>
+                    <input
+                      type="file"
+                      id="import-file"
+                      style="display: none"
+                      accept=".json"
+                      onchange="app.importData(this)"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button
+              class="btn btn-danger"
+              onclick="location.reload()"
+              style="margin-top: auto"
+            >
+              <i class="bi bi-box-arrow-right"></i> Sair / Logout
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <div
+          class="nav-item"
+          id="nav-clientes"
+          onclick="app.switchTab('clientes')"
+        >
+          <i class="bi bi-people"></i> Clientes
+        </div>
+        <div
+          class="nav-item active"
+          id="nav-reposicao"
+          onclick="app.switchTab('reposicao')"
+        >
+          <i class="bi bi-box-seam"></i> Reposição
+        </div>
+        <div
+          class="nav-item"
+          id="nav-settings"
+          onclick="app.switchTab('settings')"
+        >
+          <i class="bi bi-gear"></i> Ajustes
+        </div>
+      </nav>
+    </div>
+
+    <div id="modal-inform" class="modal-overlay">
+      <div class="modal-content">
+        <div class="flex-between">
+          <h3 id="inform-title">Cliente</h3>
+          <span
+            onclick="app.closeModal('modal-inform')"
+            style="cursor: pointer; font-size: 1.5rem"
+            >&times;</span
+          >
+        </div>
+        <p style="color: var(--text-main); margin-bottom: 10px">
+          Item:
+          <span
+            id="inform-interest"
+            style="font-weight: bold; color: var(--primary)"
+            >--</span
+          >
+        </p>
+        <div
+          class="flex-between"
+          style="
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+          "
+        >
+          <span style="font-size: 0.9rem; color: var(--text-muted)"
+            >Oferta App / Whats?</span
+          >
+          <label class="switch"
+            ><input
+              type="checkbox"
+              id="toggle-app-price"
+              onchange="app.toggleAppPriceInput()" /><span class="slider"></span
+          ></label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <input
+            type="number"
+            id="price-store"
+            placeholder="Preço Loja (R$)"
+            onkeyup="app.calculateDiscount()"
+          />
+          <div id="container-price-app" style="display: none">
+            <input
+              type="number"
+              id="price-app"
+              placeholder="Preço App (R$)"
+              style="border-color: var(--secondary); background: #eff6ff"
+            />
+          </div>
+        </div>
+        <button class="btn" onclick="app.sendWhats()">
+          <i class="bi bi-whatsapp"></i> Enviar WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-client" class="modal-overlay">
+      <div class="modal-content">
+        <div class="flex-between">
+          <h3 id="modal-title">Cliente</h3>
+          <span
+            onclick="app.closeModal('modal-client')"
+            style="cursor: pointer; font-size: 1.5rem"
+            >&times;</span
+          >
+        </div>
+        <label style="font-size: 0.8rem; color: var(--text-muted)"
+          >Telefone</label
+        >
+        <input
+          type="tel"
+          id="form-phone"
+          placeholder="66 99999-9999"
+          maxlength="13"
+          oninput="app.maskPhoneInput(this)"
+          onblur="app.checkPhoneBlur()"
+        />
+        <div
+          id="phone-alert"
+          style="
+            display: none;
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+          "
+        >
+          <i class="bi bi-check-circle"></i> Encontrado! Editando...
+        </div>
+        <label style="font-size: 0.8rem; color: var(--text-muted)">Nome</label>
+        <input type="text" id="form-name" />
+        <div style="margin-bottom: 5px">
+          <label style="font-size: 0.8rem; color: var(--text-muted)"
+            >Interesses</label
+          >
+        </div>
+        <div id="interest-tags-list" class="interest-tags-container"></div>
+        <div class="flex-between" style="margin-top: 5px; gap: 8px">
+          <div style="flex: 1">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 5px;
+              "
+            >
+              <span style="font-size: 0.7rem; color: var(--text-muted)"
+                >Adicionar Produto:</span
+              >
+              <div style="display: flex; align-items: center; gap: 5px">
+                <span style="font-size: 0.7rem; color: var(--text-muted)"
+                  >Novo?</span
+                >
+                <label class="switch"
+                  ><input
+                    type="checkbox"
+                    id="toggle-all-products"
+                    onchange="app.toggleProductMode()" /><span
+                    class="slider"
+                  ></span
+                ></label>
+              </div>
+            </div>
+            <input
+              list="products-datalist"
+              id="form-interest"
+              placeholder="Selecione..."
+              autocomplete="off"
+              oninput="app.checkNewProductInput()"
+              style="margin-bottom: 0"
+            />
+            <datalist id="products-datalist"></datalist>
+          </div>
+          <button
+            class="add-interest-btn"
+            onclick="app.addInterestTag()"
+            style="margin-top: 20px"
+          >
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+        <div
+          id="new-prod-alert"
+          class="new-product-alert"
+          style="margin-top: 10px"
+        >
+          <span>Não encontrado.</span
+          ><button
+            class="btn-register-mini"
+            onclick="app.registerCurrentProduct()"
+          >
+            Cadastrar
+          </button>
+        </div>
+        <button
+          id="btn-save-client"
+          class="btn"
+          onclick="app.saveClient()"
+          style="margin-top: 20px"
+        >
+          <i class="bi bi-check-lg"></i> Salvar
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-history" class="modal-overlay">
+      <div class="modal-content">
+        <div
+          class="flex-between"
+          style="
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+          "
+        >
+          <h3>Histórico</h3>
+          <span
+            onclick="app.closeModal('modal-history')"
+            style="cursor: pointer"
+            >&times;</span
+          >
+        </div>
+        <div id="history-container"></div>
+      </div>
+    </div>
+
+    <div id="modal-product" class="modal-overlay">
+      <div class="modal-content">
+        <div class="flex-between">
+          <h3 id="modal-product-title">Editar Produto</h3>
+          <span
+            onclick="app.closeModal('modal-product')"
+            style="cursor: pointer; font-size: 1.5rem"
+            >&times;</span
+          >
+        </div>
+        <label style="font-size: 0.8rem; color: var(--text-muted)"
+          >Nome do Produto</label
+        >
+        <input type="text" id="edit-product-name" />
+        <button class="btn" onclick="app.saveProductEdit()">
+          Salvar Alteração
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-user" class="modal-overlay">
+      <div class="modal-content">
+        <div class="flex-between">
+          <h3 id="modal-user-title">Usuário</h3>
+          <span
+            onclick="app.closeModal('modal-user')"
+            style="cursor: pointer; font-size: 1.5rem"
+            >&times;</span
+          >
+        </div>
+        <label style="font-size: 0.8rem; color: var(--text-muted)">Nome</label>
+        <input type="text" id="user-name" />
+        <label style="font-size: 0.8rem; color: var(--text-muted)">Login</label>
+        <input type="text" id="user-login" />
+        <label style="font-size: 0.8rem; color: var(--text-muted)">Senha</label>
+        <input type="text" id="user-pass" />
+        <button class="btn" onclick="app.saveUser()">Salvar Usuário</button>
+      </div>
+    </div>
+
+    <script>
+      // CONFIGURAÇÃO DO SUPABASE
+      const SUPABASE_URL = "SUA_URL_AQUI";
+      const SUPABASE_KEY = "SUA_CHAVE_AQUI";
+
+      const _supabase = supabase.createClient(
+        APPM_CONFIG.SUPABASE_URL,
+        APPM_CONFIG.SUPABASE_KEY,
+      );
+
+      let currentUser = ""; // Armazena o nome do atendente logado
+
+      // ESTADO GLOBAL DO APP (Cache para evitar requisições repetidas)
+      let state = {
+        products: [],
+        clients: [],
+        clientInterests: [],
+        settings: {},
+        logs: [],
+        accessLogs: [],
+        users: [],
+      };
+
+      // =================================================================
+      // LÓGICA PRINCIPAL DA APLICAÇÃO
+      // =================================================================
+      const app = {
+        editingClientId: null,
+        editingUserId: null,
+        currentClient: null,
+        editingProductIndex: null,
+        tempInterests: [],
+        isSettingsUnlocked: false,
+
+        // =============================================================
+        // 1. AUTENTICAÇÃO E INICIALIZAÇÃO
+        // =============================================================
+
+        // Realiza o login do atendente e carrega os dados iniciais
+        login: async () => {
+          const name = document.getElementById("login-name").value;
+          if (!name) return app.showToast("Digite seu nome!", "error");
+
+          currentUser = name;
+          document.getElementById("display-username").innerText = name;
+          document.getElementById("login-screen").classList.add("hidden");
+          document.getElementById("app-screen").classList.remove("hidden");
+
+          await app.initLists();
+        },
+
+        // Detecta Enter no input de login
+        checkLoginEnter: (event) => {
+          if (event.key === "Enter") app.login();
+        },
+
+        // Carrega as listas essenciais do banco de dados
+        initLists: async () => {
+          await Promise.all([
+            app.fetchProducts(),
+            app.fetchSettings(),
+            app.fetchClientsWithInterests(),
+          ]);
+          app.renderRepositionSelect();
+        },
+
+        // =============================================================
+        // 2. NAVEGAÇÃO E INTERFACE
+        // =============================================================
+
+        // Troca entre as abas (Clientes, Reposição, Ajustes)
+        switchTab: async (tab) => {
+          // Esconde todas e mostra a selecionada
+          document
+            .querySelectorAll(".tab-section")
+            .forEach((el) => el.classList.add("hidden"));
+          document.getElementById("tab-" + tab).classList.remove("hidden");
+
+          // Atualiza ícones da barra inferior
+          document
+            .querySelectorAll(".nav-item")
+            .forEach((el) => el.classList.remove("active"));
+          document.getElementById("nav-" + tab).classList.add("active");
+
+          if (tab === "clientes") {
+            await app.fetchClientsWithInterests();
+            app.renderClients();
+          }
+
+          if (tab === "settings") {
+            if (!app.isSettingsUnlocked) {
+              // Bloqueia se não estiver autenticado como admin
+              document
+                .getElementById("settings-lock-screen")
+                .classList.remove("hidden");
+              document
+                .getElementById("settings-content")
+                .classList.add("hidden");
+
+              const inputUser = document.getElementById("settings-user");
+              inputUser.value = currentUser; // Sugere o usuário atual
+            } else {
+              // Carrega painéis administrativos
+              await app.fetchProducts();
+              await app.fetchUsers();
+              app.renderSettingsProducts();
+              app.renderSettingsClients();
+              app.renderSettingsPriority();
+              app.renderSettingsUsers();
+            }
+          }
+        },
+
+        // Abre/Fecha acordeões nos Ajustes e carrega dados sob demanda
+        toggleAccordion: (id) => {
+          const el = document.getElementById(id);
+          const parent = el.parentElement;
+
+          // Fecha os outros para manter a tela limpa
+          document.querySelectorAll(".accordion-item").forEach((item) => {
+            if (item !== parent) item.classList.remove("open");
+          });
+
+          parent.classList.toggle("open");
+
+          // Carrega dados específicos ao abrir
+          if (parent.classList.contains("open")) {
+            if (id === "acc-log") app.renderLogs();
+            if (id === "acc-access-log") app.renderAccessLogs();
+            if (id === "acc-priority") app.renderSettingsPriority();
+            if (id === "acc-clients") app.renderSettingsClients();
+            if (id === "acc-users") app.renderSettingsUsers();
+          }
+        },
+
+        // Controle do Menu Flutuante de Usuário (Logout)
+        toggleUserMenu: (event) => {
+          event.stopPropagation();
+          document.getElementById("user-dropdown").classList.toggle("show");
+        },
+
+        logout: () => {
+          // Limpa dados de sessão se houver (opcional, dependendo da sua lógica)
+          localStorage.removeItem("session_token");
+          location.reload();
+        },
+
+        // =============================================================
+        // 3. GESTÃO DE CLIENTES (CORE)
+        // =============================================================
+
+        // Busca clientes e faz o JOIN com seus interesses (produtos)
+        fetchClientsWithInterests: async () => {
+          const { data, error } = await _supabase
+            .from("clients")
+            .select(`*, client_interests (products (name))`);
+
+          if (error) {
+            console.error(error);
+            return;
+          }
+
+          if (data) {
+            // Simplifica a estrutura aninhada do Supabase para facilitar uso no front
+            state.clients = data.map((client) => {
+              const productNames = (client.client_interests || [])
+                .map((interest) =>
+                  interest.products ? interest.products.name : null,
+                )
+                .filter((name) => name !== null);
+              return { ...client, interests: productNames };
+            });
+          }
+        },
+
+        // Renderiza a lista visual de clientes
+        renderClients: () => {
+          const term = document
+            .getElementById("search-client")
+            .value.toLowerCase();
+          const list = document.getElementById("clients-list");
+          list.innerHTML = "";
+
+          const filtered = state.clients.filter(
+            (c) =>
+              c.name.toLowerCase().includes(term) ||
+              c.phone.includes(term) ||
+              (c.interests &&
+                c.interests.some((i) => i.toLowerCase().includes(term))),
+          );
+
+          if (filtered.length === 0)
+            return (list.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px">Nada encontrado.</p>`);
+
+          filtered.forEach((c) => {
+            const interestStr = c.interests.join(", ");
+            list.innerHTML += `
+                <div class="client-item">
+                    <div>
+                        <strong>${c.name}</strong><br><small>${c.phone}</small><br>
+                        <span class="tag" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; display:inline-block; vertical-align:middle;">${interestStr}</span>
+                    </div>
+                    <button class="btn-icon-sm" onclick="app.openClientModalForEdit('${c.phone}')"><i class="bi bi-pencil-square"></i></button>
+                </div>`;
+          });
+        },
+
+        // Salva (Cria ou Edita) um cliente e seus interesses
+        saveClient: async () => {
+          const name = document.getElementById("form-name").value.trim();
+          const phoneInput = document.getElementById("form-phone").value;
+          const rawPhone = app.unmaskPhone(phoneInput);
+          const pendingInput = document
+            .getElementById("form-interest")
+            .value.trim();
+
+          // Adiciona o que estiver digitado no input como interesse
+          if (pendingInput && !app.tempInterests.includes(pendingInput))
+            app.tempInterests.push(pendingInput);
+
+          if (!name || rawPhone.length < 10)
+            return app.showToast("Dados inválidos", "error");
+          if (app.tempInterests.length === 0)
+            return app.showToast("Adicione interesse", "error");
+
+          // 1. Salva/Atualiza Cliente
+          const { data: clientData, error: clientError } = await _supabase
+            .from("clients")
+            .upsert({ name, phone: rawPhone }, { onConflict: "phone" })
+            .select()
+            .single();
+
+          if (clientError) return app.showToast("Erro ao salvar.", "error");
+
+          // 2. Resolve IDs dos Produtos (Interesses)
+          const productIds = [];
+          for (const prodName of app.tempInterests) {
+            let { data: prodData } = await _supabase
+              .from("products")
+              .select("id")
+              .eq("name", prodName)
+              .single();
+            // Se produto não existe, cria na hora
+            if (!prodData) {
+              const { data: newProd } = await _supabase
+                .from("products")
+                .insert({ name: prodName })
+                .select()
+                .single();
+              if (newProd) prodData = newProd;
+            }
+            if (prodData) productIds.push(prodData.id);
+          }
+
+          // 3. Atualiza relação Cliente <-> Produto
+          await _supabase
+            .from("client_interests")
+            .delete()
+            .eq("client_id", clientData.id);
+          const interestsToInsert = productIds.map((pid) => ({
+            client_id: clientData.id,
+            product_id: pid,
+          }));
+          await _supabase.from("client_interests").insert(interestsToInsert);
+
+          app.showToast("Salvo com sucesso!", "success");
+          app.resetClientForm();
+          app.closeModal("modal-client");
+
+          // Atualiza listas em tempo real
+          await app.fetchClientsWithInterests();
+          app.renderClients();
+          app.renderSettingsClients();
+        },
+
+        // Exclui cliente
+        deleteClient: async (id) => {
+          if (confirm("Excluir cliente e todo histórico?")) {
+            await _supabase.from("clients").delete().eq("id", id);
+            app.showToast("Cliente excluído.", "success");
+            await app.fetchClientsWithInterests();
+            app.renderSettingsClients();
+          }
+        },
+
+        // =============================================================
+        // 4. ABA REPOSIÇÃO & WHATSAPP
+        // =============================================================
+
+        // Preenche o Select com produtos prioritários
+        renderRepositionSelect: () => {
+          const select = document.getElementById("reposition-select");
+          select.innerHTML = "";
+
+          const defaultOption = document.createElement("option");
+          defaultOption.value = "";
+          defaultOption.text = "Selecione o produto...";
+          select.appendChild(defaultOption);
+
+          if (state.products) {
+            state.products
+              .filter((p) => p.is_priority)
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .forEach((p) => {
+                const opt = document.createElement("option");
+                opt.value = p.name;
+                opt.text = `★ ${p.name}`;
+                select.appendChild(opt);
+              });
+          }
+        },
+
+        // Filtra clientes que querem o produto selecionado
+        filterInterestedClients: (term) => {
+          const container = document.getElementById("reposition-list");
+          if (!term || term.trim() === "") {
+            container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:40px;">Selecione um produto na lista ou digite abaixo.</p>`;
+            return;
+          }
+
+          const searchTerm = term.toLowerCase().trim();
+          const list = state.clients.filter(
+            (c) =>
+              c.interests &&
+              c.interests.some((i) => i.toLowerCase().includes(searchTerm)),
+          );
+
+          container.innerHTML = "";
+          if (list.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="bi bi-emoji-frown" style="font-size:2rem; display:block; margin-bottom:10px;"></i>Ninguém aguardando por <strong>${term}</strong>.</div>`;
+            return;
+          }
+
+          list.forEach((c) => {
+            const matchedInterest =
+              c.interests.find((i) => i.toLowerCase().includes(searchTerm)) ||
+              term;
+            let lastDate = "Nunca";
+            if (c.last_contact_at)
+              lastDate = new Date(c.last_contact_at).toLocaleDateString(
+                "pt-BR",
+              );
+
+            container.innerHTML += `
+                <div class="client-item">
+                    <div>
+                        <strong>${c.name}</strong><br>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">Interesse: <span style="color:var(--primary); font-weight:bold;">${matchedInterest}</span></span>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;"><i class="bi bi-whatsapp"></i> ${c.phone} • Último: ${lastDate}</div>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-icon-sm" onclick="app.showHistory(${c.id})"><i class="bi bi-clock-history"></i></button>
+                        <button class="btn-icon-sm" onclick="app.openInform(${c.id}, '${matchedInterest}')" style="color:var(--primary); border-color:var(--primary);"><i class="bi bi-whatsapp"></i></button>
+                    </div>
+                </div>`;
+          });
+        },
+
+        // Prepara envio de WhatsApp
+        openInform: (id, specificInterest) => {
+          const client = state.clients.find((c) => c.id == id);
+          if (!client) return;
+
+          app.currentClient = client;
+          app.currentClient.activeInterest = specificInterest;
+
+          document.getElementById("inform-title").innerText = client.name;
+          document.getElementById("inform-interest").innerText =
+            specificInterest;
+          document.getElementById("price-store").value = "";
+          document.getElementById("price-app").value = "";
+          document.getElementById("toggle-app-price").checked = false;
+          app.toggleAppPriceInput();
+
+          document.getElementById("modal-inform").classList.add("open");
+          setTimeout(() => document.getElementById("price-store").focus(), 100);
+        },
+
+        // Envia mensagem e registra log
+        sendWhats: async () => {
+          const pStore = document.getElementById("price-store").value;
+          const useAppPrice =
+            document.getElementById("toggle-app-price").checked;
+          const pApp = document.getElementById("price-app").value;
+
+          if (!pStore) return app.showToast("Preencha preço loja", "error");
+
+          const firstName = app.currentClient.name.split(" ")[0];
+          const product = app.currentClient.activeInterest;
+          const settings = state.settings || {};
+
+          // Monta mensagem baseada no template
+          let template = useAppPrice
+            ? settings.body_promo || "Oferta: R$ {precoApp}"
+            : settings.body_standard || "Valor: R$ {precoLoja}";
+          let msg =
+            (settings.greeting || "Olá {nome}").replace("{nome}", firstName) +
+            "\n\n";
+          msg +=
+            template
+              .replace("{produto}", product)
+              .replace("{precoLoja}", pStore)
+              .replace("{precoApp}", pApp) + "\n\n";
+          msg += settings.closing || "";
+
+          window.open(
+            `https://wa.me/55${app.currentClient.phone}?text=${encodeURIComponent(msg)}`,
+          );
+
+          // Registra Logs
+          const nowISO = new Date().toISOString();
+          await _supabase
+            .from("clients")
+            .update({ last_contact_at: nowISO })
+            .eq("id", app.currentClient.id);
+
+          await _supabase.from("system_logs").insert({
+            attendant_name: currentUser,
+            client_name: app.currentClient.name,
+            client_phone: app.currentClient.phone,
+            product_name: product,
+            message_type: useAppPrice ? "Promoção" : "Normal",
+          });
+
+          await _supabase.from("client_history").insert({
+            client_id: app.currentClient.id,
+            description: `${new Date().toLocaleDateString("pt-BR")} - ${product}: ${useAppPrice ? "Oferta App R$" + pApp : "Aviso R$" + pStore}`,
+          });
+
+          // Atualiza visualmente
+          const localClient = state.clients.find(
+            (c) => c.id === app.currentClient.id,
+          );
+          if (localClient) localClient.last_contact_at = nowISO;
+
+          app.closeModal("modal-inform");
+          app.showToast("Registrado!", "success");
+        },
+
+        // =============================================================
+        // 5. GESTÃO DE PRODUTOS
+        // =============================================================
+
+        fetchProducts: async () => {
+          const { data, error } = await _supabase
+            .from("products")
+            .select("*")
+            .order("name");
+          if (!error && data) state.products = data;
+        },
+
+        // Alterna entre mostrar todos os produtos ou só os destaques no datalist
+        toggleProductMode: () => {
+          const showAll = document.getElementById(
+            "toggle-all-products",
+          ).checked;
+          const datalist = document.getElementById("products-datalist");
+          const input = document.getElementById("form-interest");
+
+          document.getElementById("new-prod-alert").style.display = "none";
+          datalist.innerHTML = "";
+
+          let list = state.products || [];
+          if (showAll) {
+            list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+            input.placeholder = "Pesquise ou Digite Novo...";
+          } else {
+            list = list
+              .filter((p) => p.is_priority)
+              .sort((a, b) => a.name.localeCompare(b.name));
+            input.placeholder = "Selecione Destaque...";
+          }
+
+          list.forEach((p) => {
+            datalist.innerHTML += `<option value="${p.name}">${showAll && p.is_priority ? "★" : ""}</option>`;
+          });
+        },
+
+        // Verifica se o produto digitado é novo
+        checkNewProductInput: () => {
+          const showAll = document.getElementById(
+            "toggle-all-products",
+          ).checked;
+          const val = document.getElementById("form-interest").value.trim();
+          if (!showAll || !val) {
+            document.getElementById("new-prod-alert").style.display = "none";
+            return;
+          }
+
+          const exists = state.products.some(
+            (p) => p.name.toLowerCase() === val.toLowerCase(),
+          );
+          document.getElementById("new-prod-alert").style.display = exists
+            ? "none"
+            : "flex";
+        },
+
+        // Cadastro rápido de produto
+        registerCurrentProduct: async () => {
+          const val = document.getElementById("form-interest").value.trim();
+          if (!val) return;
+          const { data } = await _supabase
+            .from("products")
+            .insert({ name: val, is_priority: false })
+            .select()
+            .single();
+
+          if (data) {
+            state.products.push(data);
+            app.toggleProductMode();
+            app.renderRepositionSelect();
+            document.getElementById("new-prod-alert").style.display = "none";
+            app.addInterestTag();
+            app.showToast("Cadastrado!", "success");
+          }
+        },
+
+        // =============================================================
+        // 6. CONFIGURAÇÕES, SEGURANÇA E USUÁRIOS
+        // =============================================================
+
+        // Busca configurações do sistema (Mensagens, Descontos)
+        fetchSettings: async () => {
+          const { data } = await _supabase
+            .from("settings")
+            .select("*")
+            .limit(1);
+          if (data && data.length > 0) {
+            state.settings = data[0];
+            app.loadSettingsToUI();
+          } else {
+            // Cria padrão se não existir
+            const { data: newS } = await _supabase
+              .from("settings")
+              .insert([{ greeting: "Olá {nome}", discount_percent: 10 }])
+              .select()
+              .single();
+            if (newS) state.settings = newS;
+          }
+        },
+
+        saveSettings: async () => {
+          if (!state.settings?.id) await app.fetchSettings();
+
+          const updates = {
+            greeting: document.getElementById("setting-greeting").value,
+            body_standard: document.getElementById("setting-body-standard")
+              .value,
+            body_promo: document.getElementById("setting-body-promo").value,
+            closing: document.getElementById("setting-closing").value,
+            discount_percent: Number(
+              document.getElementById("setting-discount").value,
+            ),
+          };
+
+          await _supabase
+            .from("settings")
+            .update(updates)
+            .eq("id", state.settings.id);
+          state.settings = { ...state.settings, ...updates };
+          app.showToast("Configurações salvas!", "success");
+        },
+
+        loadSettingsToUI: () => {
+          if (state.settings) {
+            document.getElementById("setting-greeting").value =
+              state.settings.greeting || "";
+            document.getElementById("setting-body-standard").value =
+              state.settings.body_standard || "";
+            document.getElementById("setting-body-promo").value =
+              state.settings.body_promo || "";
+            document.getElementById("setting-closing").value =
+              state.settings.closing || "";
+            document.getElementById("setting-discount").value =
+              state.settings.discount_percent || 0;
+          }
+        },
+
+        // Autenticação da Área Restrita
+        unlockSettings: async () => {
+          const u = document.getElementById("settings-user").value;
+          const p = document.getElementById("settings-pass").value;
+
+          // Login simples verificando tabela de usuários
+          const { data } = await _supabase
+            .from("app_access_users")
+            .select("*")
+            .or(`login.eq.${u},name.eq.${u}`)
+            .eq("password", p)
+            .maybeSingle();
+
+          if (data) {
+            app.isSettingsUnlocked = true;
+            document
+              .getElementById("settings-lock-screen")
+              .classList.add("hidden");
+            document
+              .getElementById("settings-content")
+              .classList.remove("hidden");
+            await _supabase
+              .from("access_logs")
+              .insert({ user_name: data.name, status: "Sucesso" });
+            app.switchTab("settings");
+          } else {
+            app.showToast("Acesso negado", "error");
+            await _supabase
+              .from("access_logs")
+              .insert({ user_name: u, status: "Falha" });
+          }
+        },
+
+        checkAccessEnter: (event) => {
+          if (event.key === "Enter") app.unlockSettings();
+        },
+
+        switchSettingsUser: () => {
+          const i = document.getElementById("settings-user");
+          i.disabled = false;
+          i.value = "";
+          i.focus();
+          i.style.background = "#fff";
+        },
+
+        // --- Gestão de Usuários ---
+        fetchUsers: async () => {
+          const { data } = await _supabase.from("app_access_users").select("*");
+          state.users = data || [];
+        },
+
+        renderSettingsUsers: () => {
+          const term = document
+            .getElementById("search-users")
+            .value.toLowerCase();
+          const container = document.getElementById("settings-users-list");
+          container.innerHTML = "";
+          const list = state.users.filter(
+            (u) =>
+              u.name.toLowerCase().includes(term) ||
+              u.login.toLowerCase().includes(term),
+          );
+
+          if (list.length === 0)
+            return (container.innerHTML =
+              "<p style='padding:10px; text-align:center'>Nenhum usuário.</p>");
+
+          list.forEach((u) => {
+            container.innerHTML += `
+                    <div class="crud-item" style="padding: 12px 10px;">
+                        <div><strong>${u.name}</strong><br><small>Login: ${u.login}</small></div>
+                        <div class="crud-actions">
+                            <button class="btn-icon-sm" onclick="app.openUserModal(${u.id})"><i class="bi bi-pencil-square"></i></button>
+                            <button class="btn-icon-sm" onclick="app.deleteUser(${u.id})"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>`;
+          });
+        },
+
+        saveUser: async () => {
+          const name = document.getElementById("user-name").value;
+          const login = document.getElementById("user-login").value;
+          const password = document.getElementById("user-pass").value;
+
+          if (!name || !login || !password)
+            return app.showToast("Preencha tudo", "error");
+
+          if (app.editingUserId) {
+            await _supabase
+              .from("app_access_users")
+              .update({ name, login, password })
+              .eq("id", app.editingUserId);
+          } else {
+            const { error } = await _supabase
+              .from("app_access_users")
+              .insert({ name, login, password });
+            if (error) return app.showToast("Erro/Duplicado", "error");
+          }
+          app.showToast("Usuário salvo", "success");
+          app.closeModal("modal-user");
+          await app.fetchUsers();
+          app.renderSettingsUsers();
+        },
+
+        deleteUser: async (id) => {
+          if (state.users.length <= 1)
+            return app.showToast("Não pode excluir único usuário", "error");
+          if (confirm("Excluir usuário?")) {
+            await _supabase.from("app_access_users").delete().eq("id", id);
+            await app.fetchUsers();
+            app.renderSettingsUsers();
+          }
+        },
+
+        openUserModal: (id = null) => {
+          app.editingUserId = id;
+          if (id) {
+            const u = state.users.find((x) => x.id === id);
+            document.getElementById("user-name").value = u.name;
+            document.getElementById("user-login").value = u.login;
+            document.getElementById("user-pass").value = u.password;
+            document.getElementById("modal-user-title").innerText = "Editar";
+          } else {
+            document.getElementById("user-name").value = "";
+            document.getElementById("user-login").value = "";
+            document.getElementById("user-pass").value = "";
+            document.getElementById("modal-user-title").innerText = "Novo";
+          }
+          document.getElementById("modal-user").classList.add("open");
+        },
+
+        // --- Listas de Configuração (Produtos/Clientes Admin) ---
+        renderSettingsProducts: () => {
+          const term = document
+            .getElementById("search-prod-settings")
+            .value.toLowerCase();
+          const container = document.getElementById("settings-products-list");
+          container.innerHTML = "";
+          state.products.forEach((p) => {
+            if (term && !p.name.toLowerCase().includes(term)) return;
+            container.innerHTML += `<div class="crud-item"><span>${p.name}</span><button class="btn-icon-sm" onclick="app.openProductModal(${p.id})"><i class="bi bi-pencil-square"></i></button></div>`;
+          });
+        },
+
+        addProductSetting: async () => {
+          const val = document.getElementById("new-product-name").value.trim();
+          if (!val) return;
+          await _supabase
+            .from("products")
+            .insert({ name: val, is_priority: true });
+          document.getElementById("new-product-name").value = "";
+          await app.fetchProducts();
+          app.renderSettingsProducts();
+          app.renderSettingsPriority();
+        },
+
+        openProductModal: (id) => {
+          app.editingProductIndex = id;
+          document.getElementById("edit-product-name").value =
+            state.products.find((p) => p.id === id).name;
+          document.getElementById("modal-product").classList.add("open");
+        },
+
+        saveProductEdit: async () => {
+          const name = document.getElementById("edit-product-name").value;
+          await _supabase
+            .from("products")
+            .update({ name })
+            .eq("id", app.editingProductIndex);
+          app.closeModal("modal-product");
+          await app.fetchProducts();
+          app.renderSettingsProducts();
+        },
+
+        renderSettingsPriority: () => {
+          const term = document
+            .getElementById("search-priority")
+            .value.toLowerCase();
+          const container = document.getElementById("settings-priority-list");
+          container.innerHTML = "";
+          const list = [...state.products]
+            .filter((p) => p.name.toLowerCase().includes(term))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          list.forEach((p) => {
+            const checked = p.is_priority ? "checked" : "";
+            container.innerHTML += `
+                    <div class="crud-item" style="padding:12px 10px;">
+                        <span>${p.name}</span>
+                        <label class="switch" style="transform:scale(0.8)">
+                            <input type="checkbox" ${checked} onchange="app.togglePriority(${p.id})"><span class="slider"></span>
+                        </label>
+                    </div>`;
+          });
+        },
+
+        togglePriority: async (id) => {
+          const p = state.products.find((x) => x.id === id);
+          await _supabase
+            .from("products")
+            .update({ is_priority: !p.is_priority })
+            .eq("id", id);
+          p.is_priority = !p.is_priority;
+          app.renderSettingsPriority();
+          app.renderRepositionSelect();
+        },
+
+        renderSettingsClients: () => {
+          const term = document
+            .getElementById("search-client-settings")
+            .value.toLowerCase();
+          const container = document.getElementById("settings-clients-list");
+          container.innerHTML = "";
+          state.clients.forEach((c) => {
+            if (term && !c.name.toLowerCase().includes(term)) return;
+            container.innerHTML += `<div class="crud-item"><div><strong>${c.name}</strong><br><small>${c.phone}</small></div><div class="crud-actions"><button class="btn-icon-sm" onclick="app.openClientModalForEdit('${c.phone}')"><i class="bi bi-pencil-square"></i></button><button class="btn-icon-sm" onclick="app.deleteClient(${c.id})"><i class="bi bi-trash"></i></button></div></div>`;
+          });
+        },
+
+        // =============================================================
+        // 7. LOGS E DADOS (BACKUP/RESTORE/EXCEL)
+        // =============================================================
+
+        renderLogs: async () => {
+          const start = document.getElementById("log-date-start").value;
+          const end = document.getElementById("log-date-end").value;
+          const tbody = document.getElementById("system-log-body");
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px;">Carregando...</td></tr>`;
+
+          let query = _supabase
+            .from("system_logs")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (start) query = query.gte("created_at", `${start}T00:00:00`);
+          if (end) query = query.lte("created_at", `${end}T23:59:59`);
+          if (!start && !end) query = query.limit(50);
+
+          const { data } = await query;
+          state.logs = data || []; // Salva para Excel
+          tbody.innerHTML = "";
+
+          if (!data || data.length === 0)
+            return (tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Nada encontrado.</td></tr>`);
+
+          data.forEach((log) => {
+            const d = new Date(log.created_at);
+            tbody.innerHTML += `<tr><td><span style="color:var(--primary); font-weight:bold">${d.toLocaleDateString("pt-BR")}</span> <small>${d.toLocaleTimeString("pt-BR")}</small></td><td>${log.attendant_name}</td><td>${log.client_name}</td><td>${log.product_name}</td></tr>`;
+          });
+        },
+
+        renderAccessLogs: async () => {
+          const start = document.getElementById("access-log-start").value;
+          const end = document.getElementById("access-log-end").value;
+          const tbody = document.getElementById("access-log-body");
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px;">Carregando...</td></tr>`;
+
+          let query = _supabase
+            .from("access_logs")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (start) query = query.gte("created_at", `${start}T00:00:00`);
+          if (end) query = query.lte("created_at", `${end}T23:59:59`);
+          if (!start && !end) query = query.limit(50);
+
+          const { data } = await query;
+          state.accessLogs = data || []; // Salva para Excel
+          tbody.innerHTML = "";
+
+          if (!data || data.length === 0)
+            return (tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Nada encontrado.</td></tr>`);
+
+          data.forEach((log) => {
+            const d = new Date(log.created_at);
+            const color =
+              log.status === "Sucesso" ? "var(--primary)" : "var(--danger)";
+            tbody.innerHTML += `<tr><td>${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR")}</td><td>${log.user_name}</td><td style="color:${color}; font-weight:bold">${log.status}</td></tr>`;
+          });
+        },
+
+        exportLogs: async (type) => {
+          const isSystem = type === "system";
+          let data = isSystem ? state.logs : state.accessLogs;
+
+          // Busca de segurança se memória estiver vazia
+          if (!data || data.length === 0) {
+            app.showToast("Buscando dados...", "info");
+            const start = document.getElementById(
+              isSystem ? "log-date-start" : "access-log-start",
+            ).value;
+            const end = document.getElementById(
+              isSystem ? "log-date-end" : "access-log-end",
+            ).value;
+            let query = _supabase
+              .from(isSystem ? "system_logs" : "access_logs")
+              .select("*")
+              .order("created_at", { ascending: false });
+            if (start) query = query.gte("created_at", `${start}T00:00:00`);
+            if (end) query = query.lte("created_at", `${end}T23:59:59`);
+            if (!start && !end) query = query.limit(100);
+
+            const res = await query;
+            data = res.data || [];
+          }
+
+          if (data.length === 0)
+            return app.showToast("Sem dados para exportar.", "error");
+
+          let csv = "\uFEFF"; // BOM
+          const clean = (t) => (t || "").toString().replace(/;/g, " ");
+
+          if (isSystem) {
+            csv += "ID;Data;Hora;Atendente;Cliente;Telefone;Produto;Tipo\n";
+            data.forEach((r) => {
+              const d = new Date(r.created_at);
+              csv += `${r.id};${d.toLocaleDateString("pt-BR")};${d.toLocaleTimeString("pt-BR")};${clean(r.attendant_name)};${clean(r.client_name)};${clean(r.client_phone)};${clean(r.product_name)};${clean(r.message_type)}\n`;
+            });
+          } else {
+            csv += "ID;Data;Hora;Usuario;Status\n";
+            data.forEach((r) => {
+              const d = new Date(r.created_at);
+              csv += `${r.id};${d.toLocaleDateString("pt-BR")};${d.toLocaleTimeString("pt-BR")};${clean(r.user_name)};${clean(r.status)}\n`;
+            });
+          }
+
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `${isSystem ? "sistema" : "acesso"}_log.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        },
+
+        backupData: async () => {
+          app.showToast("Gerando backup...", "info");
+          const [cli, prod, inte, sett, users] = await Promise.all([
+            _supabase.from("clients").select("*"),
+            _supabase.from("products").select("*"),
+            _supabase.from("client_interests").select("*"),
+            _supabase.from("settings").select("*"),
+            _supabase.from("app_access_users").select("*"),
+          ]);
+
+          const backup = {
+            version: "1.0",
+            date: new Date().toISOString(),
+            data: {
+              clients: cli.data,
+              products: prod.data,
+              interests: inte.data,
+              settings: sett.data,
+              users: users.data,
+            },
+          };
+
+          const blob = new Blob([JSON.stringify(backup, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `backup_chegouu_${new Date().toLocaleDateString("pt-BR").replace(/\//g, "-")}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        },
+
+        importData: (input) => {
+          const file = input.files[0];
+          if (!file) return;
+          if (!confirm("Sobrescrever dados?")) return;
+
+          const reader = new FileReader();
+          reader.onload = async (e) => {
+            try {
+              const json = JSON.parse(e.target.result);
+              app.showToast("Restaurando...", "info");
+
+              // Upsert em ordem de dependência
+              if (json.data.products)
+                await _supabase.from("products").upsert(json.data.products);
+              if (json.data.settings)
+                await _supabase.from("settings").upsert(json.data.settings);
+              if (json.data.users)
+                await _supabase
+                  .from("app_access_users")
+                  .upsert(json.data.users);
+              if (json.data.clients)
+                await _supabase.from("clients").upsert(json.data.clients);
+              if (json.data.interests)
+                await _supabase
+                  .from("client_interests")
+                  .upsert(json.data.interests);
+
+              app.showToast("Sucesso! Recarregando...", "success");
+              setTimeout(() => location.reload(), 1500);
+            } catch (err) {
+              app.showToast("Erro no arquivo", "error");
+            }
+            input.value = "";
+          };
+          reader.readAsText(file);
+        },
+
+        // =============================================================
+        // 8. UTILITÁRIOS E HELPERS
+        // =============================================================
+
+        showToast: (msg, type) => {
+          const container = document.getElementById("toast-container");
+          const toast = document.createElement("div");
+          toast.className = `toast ${type}`;
+          toast.innerHTML =
+            (type === "success"
+              ? '<i class="bi bi-check-circle"></i>'
+              : '<i class="bi bi-exclamation-circle"></i>') +
+            `<span>${msg}</span>`;
+          container.appendChild(toast);
+          setTimeout(() => toast.remove(), 2500);
+        },
+
+        closeModal: (id) => {
+          if (id === "modal-client") app.resetClientForm();
+          document.getElementById(id).classList.remove("open");
+        },
+
+        // Event Listeners de UI
+        onRepositionSearchInput: () => {
+          app.filterInterestedClients(
+            document.getElementById("reposition-search").value,
+          );
+        },
+        onRepositionSelectChange: () => {
+          const val = document.getElementById("reposition-select").value;
+          document.getElementById("reposition-search").value = "";
+          app.filterInterestedClients(val);
+        },
+        toggleAppPriceInput: () => {
+          const chk = document.getElementById("toggle-app-price").checked;
+          document.getElementById("container-price-app").style.display = chk
+            ? "block"
+            : "none";
+          if (chk) app.calculateDiscount();
+        },
+        calculateDiscount: () => {
+          const store = parseFloat(
+            document.getElementById("price-store").value,
+          );
+          const pct = state.settings?.discount_percent || 0;
+          if (store)
+            document.getElementById("price-app").value = (
+              store -
+              (store * pct) / 100
+            ).toFixed(2);
+        },
+
+        // Máscaras e Formatação
+        maskPhoneInput: (input) => {
+          let v = input.value.replace(/\D/g, "");
+          if (v.length > 11) v = v.substring(0, 11);
+          if (v.length > 7)
+            v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "$1 $2-$3");
+          else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, "$1 $2");
+          input.value = v;
+        },
+        unmaskPhone: (v) => v.replace(/\D/g, ""),
+
+        // Helpers de Modal Cliente
+        openClientModal: () => {
+          app.resetClientForm();
+          document.getElementById("modal-client").classList.add("open");
+        },
+        openClientModalForEdit: (phone) => {
+          document.getElementById("form-phone").value = phone;
+          app.checkPhoneBlur();
+          document.getElementById("modal-client").classList.add("open");
+        },
+        resetClientForm: () => {
+          document.getElementById("form-name").value = "";
+          document.getElementById("form-phone").value = "";
+          document.getElementById("form-interest").value = "";
+          app.tempInterests = [];
+          app.renderTags();
+          document.getElementById("phone-alert").style.display = "none";
+          document.getElementById("new-prod-alert").style.display = "none";
+          app.editingClientId = null;
+          document.getElementById("modal-title").innerText = "Novo";
+          document.getElementById("btn-save-client").innerHTML =
+            '<i class="bi bi-check-lg"></i> Salvar';
+          document.getElementById("btn-save-client").style.background =
+            "var(--primary)";
+        },
+        checkPhoneBlur: () => {
+          const raw = app.unmaskPhone(
+            document.getElementById("form-phone").value,
+          );
+          const exists = state.clients.find((c) => c.phone === raw);
+
+          if (exists) {
+            app.editingClientId = exists.id;
+            app.tempInterests = [...(exists.interests || [])];
+            app.renderTags();
+            document.getElementById("phone-alert").style.display = "block";
+            document.getElementById("modal-title").innerText = "Editar";
+            document.getElementById("btn-save-client").innerHTML =
+              '<i class="bi bi-arrow-repeat"></i> Atualizar';
+            document.getElementById("btn-save-client").style.background =
+              "var(--secondary)";
+            document.getElementById("form-name").value = exists.name;
+            app.showToast("Cliente encontrado.", "info");
+          }
+        },
+        renderTags: () => {
+          const c = document.getElementById("interest-tags-list");
+          c.innerHTML = "";
+          app.tempInterests.forEach((t, i) => {
+            c.innerHTML += `<div class="interest-tag">${t} <span onclick="app.removeInterestTag(${i})">&times;</span></div>`;
+          });
+        },
+        removeInterestTag: (i) => {
+          app.tempInterests.splice(i, 1);
+          app.renderTags();
+        },
+        addInterestTag: () => {
+          const v = document.getElementById("form-interest").value.trim();
+          if (v && !app.tempInterests.includes(v)) {
+            app.tempInterests.push(v);
+            app.renderTags();
+          }
+          document.getElementById("form-interest").value = "";
+          document.getElementById("form-interest").focus();
+        },
+        showHistory: async (id) => {
+          document.getElementById("history-container").innerHTML =
+            "Carregando...";
+          document.getElementById("modal-history").classList.add("open");
+          const { data } = await _supabase
+            .from("client_history")
+            .select("*")
+            .eq("client_id", id)
+            .order("created_at", { ascending: false });
+          const div = document.getElementById("history-container");
+          div.innerHTML = "";
+          if (!data || data.length === 0)
+            div.innerHTML =
+              "<p style='text-align:center;color:#999'>Vazio.</p>";
+          else
+            data.forEach(
+              (h) =>
+                (div.innerHTML += `<div class="history-entry">${h.description}</div>`),
+            );
+        },
+      };
+
+      // Fechar menu de usuário ao clicar fora
+      window.addEventListener("click", function (e) {
+        const menu = document.getElementById("user-dropdown");
+        if (menu && menu.classList.contains("show")) {
+          menu.classList.remove("show");
+        }
+      });
+    </script>
+  </body>
+</html>
