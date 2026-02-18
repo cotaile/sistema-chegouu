@@ -22,8 +22,10 @@
     <script src="./db/config.js"></script>
   </head>
   <body>
+    <!--ALERTAS-->
     <div id="toast-container"></div>
 
+    <!--TELA INICIAL-->
     <div
       id="login-screen"
       style="
@@ -32,76 +34,80 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: white;
         z-index: 2000;
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: center;
-        padding: 30px;
       "
     >
-      <div style="width: 100%; max-width: 300px; margin: 0 auto 10px auto">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 130">
-          <defs>
-            <style>
-              .cor-destaque {
-                fill: #00c9a7;
-              }
-              .cor-texto {
-                fill: #2d3e50;
-              }
-              .fonte-logo {
-                font-family: "Arial Rounded MT Bold", sans-serif;
-                font-weight: bold;
-              }
-            </style>
-          </defs>
-          <g transform="translate(30, 35)">
-            <rect
-              x="0"
-              y="22"
-              width="18"
-              height="12"
-              rx="6"
-              class="cor-destaque"
-            />
-            <rect
-              x="24"
-              y="16"
-              width="32"
-              height="24"
-              rx="12"
-              class="cor-destaque"
-            />
-            <path
-              class="cor-destaque"
-              d="M138,6H82c-12.15,0-22,9.85-22,22s9.85,22,22,22h56c12.15,0,22-9.85,22-22S150.15,6,138,6z"
-            />
-            <rect x="98" y="6" width="5" height="44" fill="#FFFFFF" />
-          </g>
-          <text x="195" y="88" class="cor-texto fonte-logo" font-size="65">
-            chegouu
-          </text>
-        </svg>
+      <div class="login-card">
+        <div style="width: 180px; margin: 0 auto 10px auto">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 130">
+            <defs>
+              <style>
+                .cor-destaque {
+                  fill: #00c9a7;
+                }
+                .cor-texto {
+                  fill: #2d3e50;
+                }
+                .fonte-logo {
+                  font-family: "Arial Rounded MT Bold", sans-serif;
+                  font-weight: bold;
+                }
+              </style>
+            </defs>
+            <g transform="translate(30, 35)">
+              <rect
+                x="0"
+                y="22"
+                width="18"
+                height="12"
+                rx="6"
+                class="cor-destaque"
+              />
+              <rect
+                x="24"
+                y="16"
+                width="32"
+                height="24"
+                rx="12"
+                class="cor-destaque"
+              />
+              <path
+                class="cor-destaque"
+                d="M138,6H82c-12.15,0-22,9.85-22,22s9.85,22,22,22h56c12.15,0,22-9.85,22-22S150.15,6,138,6z"
+              />
+              <rect x="98" y="6" width="5" height="44" fill="#FFFFFF" />
+            </g>
+            <text x="195" y="88" class="cor-texto fonte-logo" font-size="65">
+              chegouu
+            </text>
+          </svg>
+        </div>
+
+        <p
+          style="
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+          "
+        >
+          Gestão de Farmácia
+        </p>
+
+        <input
+          type="text"
+          id="login-name"
+          class="login-input-compact"
+          placeholder="Sua identificação..."
+          onkeyup="app.checkLoginEnter(event)"
+        />
+
+        <button class="login-btn-compact" onclick="app.login()">
+          <i class="bi bi-box-arrow-in-right"></i> Entrar
+        </button>
       </div>
-      <p
-        style="
-          text-align: center;
-          color: var(--text-muted);
-          margin-bottom: 30px;
-        "
-      >
-        Gestão de Farmácia
-      </p>
-      <input
-        type="text"
-        id="login-name"
-        placeholder="Seu Nome (Identificação)"
-        onkeyup="app.checkLoginEnter(event)"
-      />
-      <button class="btn" onclick="app.login()">
-        <i class="bi bi-box-arrow-in-right"></i> Entrar
-      </button>
     </div>
 
     <div id="app-screen" class="hidden">
@@ -259,6 +265,7 @@
                 placeholder="Buscar outro produto..."
                 class="search-white-placeholder"
                 oninput="app.onRepositionSearchInput()"
+                onblur="app.onRepositionSearchInput()"
                 style="padding-left: 38px"
               />
             </div>
@@ -279,42 +286,84 @@
         <div id="tab-settings" class="tab-section hidden">
           <h2 style="margin-bottom: 20px">Ajustes & Dados</h2>
 
-          <div id="settings-lock-screen">
-            <div class="lock-icon"><i class="bi bi-shield-lock"></i></div>
-            <h3 style="margin-bottom: 20px">Área Restrita</h3>
-            <div style="text-align: left; width: 100%; margin-bottom: 15px">
-              <label style="font-size: 0.8rem; color: var(--text-muted)"
-                >Usuário</label
+          <div
+            id="settings-lock-screen"
+            style="
+              height: 100%;
+              min-height: 60vh; /* Garante altura para centralizar */
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <div
+              class="login-card"
+              style="max-width: 300px; padding: 30px 20px"
+            >
+              <div
+                style="
+                  font-size: 2rem;
+                  color: var(--primary);
+                  margin-bottom: 5px;
+                "
               >
+                <i class="bi bi-shield-lock"></i>
+              </div>
+              <h3
+                style="
+                  margin-bottom: 20px;
+                  font-size: 1.2rem;
+                  color: var(--text-main);
+                "
+              >
+                Área Restrita
+              </h3>
+
+              <div style="width: 100%; text-align: left; margin-bottom: 8px">
+                <label
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--text-muted);
+                    margin-left: 2px;
+                  "
+                  >Usuário</label
+                >
+                <input
+                  type="text"
+                  id="settings-user"
+                  class="login-input-compact"
+                  disabled
+                  style="background: #f1f5f9; color: #64748b; font-weight: 600"
+                  onkeyup="app.checkAccessEnter(event)"
+                />
+              </div>
+
               <input
-                type="text"
-                id="settings-user"
-                disabled
-                style="background: #e2e8f0; color: #64748b; font-weight: bold"
+                type="password"
+                id="settings-pass"
+                class="login-input-compact"
+                placeholder="Senha de Acesso"
+                style="margin-bottom: 15px"
                 onkeyup="app.checkAccessEnter(event)"
               />
+
+              <button class="login-btn-compact" onclick="app.unlockSettings()">
+                <i class="bi bi-unlock-fill"></i> Desbloquear
+              </button>
+
+              <p
+                style="
+                  margin-top: 15px;
+                  font-size: 0.75rem;
+                  color: var(--text-muted);
+                  cursor: pointer;
+                  text-decoration: underline;
+                "
+                onclick="app.switchSettingsUser()"
+              >
+                Entrar com outro usuário
+              </p>
             </div>
-            <input
-              type="password"
-              id="settings-pass"
-              placeholder="Senha de Acesso"
-              onkeyup="app.checkAccessEnter(event)"
-            />
-            <button class="btn" onclick="app.unlockSettings()">
-              <i class="bi bi-unlock-fill"></i> Desbloquear
-            </button>
-            <p
-              style="
-                margin-top: 20px;
-                font-size: 0.8rem;
-                color: var(--text-muted);
-                cursor: pointer;
-                text-decoration: underline;
-              "
-              onclick="app.switchSettingsUser()"
-            >
-              Entrar com outro usuário
-            </p>
           </div>
 
           <div
@@ -421,7 +470,7 @@
                       class="bi bi-people"
                       style="margin-right: 8px; color: var(--primary)"
                     ></i>
-                    Gerenciar Clientes</span
+                    Gestão de Clientes</span
                   >
                   <i class="bi bi-chevron-down accordion-icon"></i>
                 </div>
@@ -570,7 +619,7 @@
                       class="bi bi-card-list"
                       style="margin-right: 8px; color: var(--primary)"
                     ></i>
-                    Log de Sistema</span
+                    Log de Avisos</span
                   >
                   <i class="bi bi-chevron-down accordion-icon"></i>
                 </div>
@@ -808,17 +857,18 @@
         </div>
         <div style="display: flex; flex-direction: column; gap: 10px">
           <input
-            type="number"
+            type="text"
             id="price-store"
             placeholder="Preço Loja (R$)"
-            onkeyup="app.calculateDiscount()"
+            oninput="app.maskCurrency(this)"
           />
           <div id="container-price-app" style="display: none">
             <input
-              type="number"
+              type="text"
               id="price-app"
               placeholder="Preço App (R$)"
               style="border-color: var(--secondary); background: #eff6ff"
+              oninput="app.maskCurrency(this)"
             />
           </div>
         </div>
@@ -887,7 +937,7 @@
               >
               <div style="display: flex; align-items: center; gap: 5px">
                 <span style="font-size: 0.7rem; color: var(--text-muted)"
-                  >Novo?</span
+                  >Novo/Sem Prioridade?</span
                 >
                 <label class="switch"
                   ><input
@@ -920,14 +970,37 @@
         <div
           id="new-prod-alert"
           class="new-product-alert"
-          style="margin-top: 10px"
+          style="
+            margin-top: 10px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff1f2; /* Fundo avermelhado suave */
+            border: 1px solid #fecdd3;
+            padding: 8px 12px;
+            border-radius: 8px;
+          "
         >
-          <span>Não encontrado.</span
-          ><button
-            class="btn-register-mini"
+          <span style="font-size: 0.85rem; color: #e11d48; font-weight: 500">
+            <i class="bi bi-exclamation-circle" style="margin-right: 4px"></i>
+            Não encontrado.
+          </span>
+
+          <button
+            class="btn"
             onclick="app.registerCurrentProduct()"
+            style="
+              width: 32px;
+              height: 32px;
+              padding: 0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 6px;
+            "
+            title="Cadastrar este produto"
           >
-            Cadastrar
+            <i class="bi bi-plus-lg"></i>
           </button>
         </div>
         <button
@@ -1073,14 +1146,13 @@
         // =============================================================
 
         // Troca entre as abas (Clientes, Reposição, Ajustes)
+        // NAVEGAÇÃO ENTRE ABAS (Com Reset na Reposição)
         switchTab: async (tab) => {
-          // Esconde todas e mostra a selecionada
           document
             .querySelectorAll(".tab-section")
             .forEach((el) => el.classList.add("hidden"));
           document.getElementById("tab-" + tab).classList.remove("hidden");
 
-          // Atualiza ícones da barra inferior
           document
             .querySelectorAll(".nav-item")
             .forEach((el) => el.classList.remove("active"));
@@ -1091,20 +1163,28 @@
             app.renderClients();
           }
 
+          // --- NOVO: RESETAR ABA REPOSIÇÃO AO ENTRAR ---
+          if (tab === "reposicao") {
+            // Reseta o Select para o padrão (índice 0)
+            document.getElementById("reposition-select").selectedIndex = 0;
+            // Limpa o campo de busca textual
+            document.getElementById("reposition-search").value = "";
+            // Limpa a lista de resultados (volta para a mensagem "Selecione...")
+            app.filterInterestedClients("");
+          }
+          // ------------------------------------------------
+
           if (tab === "settings") {
             if (!app.isSettingsUnlocked) {
-              // Bloqueia se não estiver autenticado como admin
               document
                 .getElementById("settings-lock-screen")
                 .classList.remove("hidden");
               document
                 .getElementById("settings-content")
                 .classList.add("hidden");
-
               const inputUser = document.getElementById("settings-user");
-              inputUser.value = currentUser; // Sugere o usuário atual
+              inputUser.value = currentUser;
             } else {
-              // Carrega painéis administrativos
               await app.fetchProducts();
               await app.fetchUsers();
               app.renderSettingsProducts();
@@ -1114,7 +1194,6 @@
             }
           }
         },
-
         // Abre/Fecha acordeões nos Ajustes e carrega dados sob demanda
         toggleAccordion: (id) => {
           const el = document.getElementById(id);
@@ -1178,6 +1257,7 @@
         },
 
         // Renderiza a lista visual de clientes
+        // RENDERIZAR CLIENTES (Ordenado + Máscara)
         renderClients: () => {
           const term = document
             .getElementById("search-client")
@@ -1185,7 +1265,8 @@
           const list = document.getElementById("clients-list");
           list.innerHTML = "";
 
-          const filtered = state.clients.filter(
+          // 1. FILTRA
+          let filtered = state.clients.filter(
             (c) =>
               c.name.toLowerCase().includes(term) ||
               c.phone.includes(term) ||
@@ -1193,22 +1274,39 @@
                 c.interests.some((i) => i.toLowerCase().includes(term))),
           );
 
-          if (filtered.length === 0)
-            return (list.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px">Nada encontrado.</p>`);
+          // 2. ORDENA (Alfabética A-Z)
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
 
+          if (filtered.length === 0) {
+            list.innerHTML = `<p style="text-align:center; color:#999; margin-top:20px">Nada encontrado.</p>`;
+            return;
+          }
+
+          // 3. RENDERIZA
           filtered.forEach((c) => {
-            const interestStr = c.interests.join(", ");
+            const interestStr = c.interests ? c.interests.join(", ") : "";
+
+            // APLICA A MÁSCARA AQUI
+            const formattedPhone = app.formatPhoneString(c.phone);
+
             list.innerHTML += `
                 <div class="client-item">
                     <div>
-                        <strong>${c.name}</strong><br><small>${c.phone}</small><br>
-                        <span class="tag" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; display:inline-block; vertical-align:middle;">${interestStr}</span>
+                        <strong>${c.name}</strong><br>
+                        <small style="color:var(--text-muted); font-size:0.85rem;">
+                            <i class="bi bi-whatsapp"></i> ${formattedPhone}
+                        </small>
+                        <br>
+                        <span class="tag" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; display:inline-block; vertical-align:middle; margin-top:4px;">
+                            ${interestStr}
+                        </span>
                     </div>
-                    <button class="btn-icon-sm" onclick="app.openClientModalForEdit('${c.phone}')"><i class="bi bi-pencil-square"></i></button>
+                    <button class="btn-icon-sm" onclick="app.openClientModalForEdit('${c.phone}')">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
                 </div>`;
           });
         },
-
         // Salva (Cria ou Edita) um cliente e seus interesses
         saveClient: async () => {
           const name = document.getElementById("form-name").value.trim();
@@ -1315,23 +1413,42 @@
         },
 
         // Filtra clientes que querem o produto selecionado
+        // 4. FILTRO DE CLIENTES INTERESSADOS (Com Máscara e Ordenação)
         filterInterestedClients: (term) => {
           const container = document.getElementById("reposition-list");
+
           if (!term || term.trim() === "") {
             container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:40px;">Selecione um produto na lista ou digite abaixo.</p>`;
             return;
           }
 
           const searchTerm = term.toLowerCase().trim();
-          const list = state.clients.filter(
+
+          // 1. FILTRA
+          let list = state.clients.filter(
             (c) =>
               c.interests &&
-              c.interests.some((i) => i.toLowerCase().includes(searchTerm)),
+              c.interests.some((interest) =>
+                interest.toLowerCase().includes(searchTerm),
+              ),
           );
 
+          // 2. ORDENA (Antigos primeiro, recentes por último)
+          list.sort((a, b) => {
+            if (!a.last_contact_at) return -1;
+            if (!b.last_contact_at) return 1;
+            return new Date(a.last_contact_at) - new Date(b.last_contact_at);
+          });
+
+          // 3. RENDERIZA
           container.innerHTML = "";
+
           if (list.length === 0) {
-            container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="bi bi-emoji-frown" style="font-size:2rem; display:block; margin-bottom:10px;"></i>Ninguém aguardando por <strong>${term}</strong>.</div>`;
+            container.innerHTML = `
+                        <div style="text-align:center; padding:30px; color:var(--text-muted);">
+                            <i class="bi bi-emoji-frown" style="font-size:2rem; display:block; margin-bottom:10px;"></i>
+                            Ninguém aguardando por <strong>${term}</strong>.
+                        </div>`;
             return;
           }
 
@@ -1339,28 +1456,53 @@
             const matchedInterest =
               c.interests.find((i) => i.toLowerCase().includes(searchTerm)) ||
               term;
+
+            // Formata data e hora
             let lastDate = "Nunca";
-            if (c.last_contact_at)
-              lastDate = new Date(c.last_contact_at).toLocaleDateString(
-                "pt-BR",
-              );
+            let statusColor = "var(--text-muted)";
+
+            if (c.last_contact_at) {
+              const d = new Date(c.last_contact_at);
+              lastDate =
+                d.toLocaleDateString("pt-BR", {
+                  day: "2-digit",
+                  month: "2-digit",
+                }) +
+                " " +
+                d.toLocaleTimeString("pt-BR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
+              const today = new Date().toDateString();
+              if (d.toDateString() === today) statusColor = "var(--primary)";
+            } else {
+              statusColor = "#f59e0b"; // Laranja para prioridade
+            }
+
+            // AQUI ESTÁ A MÁSCARA SENDO APLICADA NA EXIBIÇÃO
+            const formattedPhone = app.formatPhoneString(c.phone);
 
             container.innerHTML += `
-                <div class="client-item">
-                    <div>
-                        <strong>${c.name}</strong><br>
-                        <span style="font-size:0.8rem; color:var(--text-muted);">Interesse: <span style="color:var(--primary); font-weight:bold;">${matchedInterest}</span></span>
-                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;"><i class="bi bi-whatsapp"></i> ${c.phone} • Último: ${lastDate}</div>
-                    </div>
-                    <div style="display:flex; gap:5px;">
-                        <button class="btn-icon-sm" onclick="app.showHistory(${c.id})"><i class="bi bi-clock-history"></i></button>
-                        <button class="btn-icon-sm" onclick="app.openInform(${c.id}, '${matchedInterest}')" style="color:var(--primary); border-color:var(--primary);"><i class="bi bi-whatsapp"></i></button>
-                    </div>
-                </div>`;
+                        <div class="client-item">
+                            <div>
+                                <strong>${c.name}</strong><br>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">
+                                    Interesse: <span style="color:var(--primary); font-weight:bold;">${matchedInterest}</span>
+                                </span>
+                                <div style="font-size:0.75rem; color:${statusColor}; margin-top:4px; font-weight:600;">
+                                    <i class="bi bi-clock-history"></i> Último: ${lastDate}
+                                </div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">
+                                    <i class="bi bi-whatsapp"></i> ${formattedPhone}
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:5px;">
+                                <button class="btn-icon-sm" onclick="app.showHistory(${c.id})"><i class="bi bi-clock-history"></i></button>
+                                <button class="btn-icon-sm" onclick="app.openInform(${c.id}, '${matchedInterest}')" style="color:var(--primary); border-color:var(--primary);"><i class="bi bi-whatsapp"></i></button>
+                            </div>
+                        </div>`;
           });
-        },
-
-        // Prepara envio de WhatsApp
+        }, // Prepara envio de WhatsApp
         openInform: (id, specificInterest) => {
           const client = state.clients.find((c) => c.id == id);
           if (!client) return;
@@ -1381,6 +1523,7 @@
         },
 
         // Envia mensagem e registra log
+        // ENVIAR WHATSAPP (CORRIGIDO: Atualiza a lista automaticamente)
         sendWhats: async () => {
           const pStore = document.getElementById("price-store").value;
           const useAppPrice =
@@ -1393,7 +1536,7 @@
           const product = app.currentClient.activeInterest;
           const settings = state.settings || {};
 
-          // Monta mensagem baseada no template
+          // Monta mensagem
           let template = useAppPrice
             ? settings.body_promo || "Oferta: R$ {precoApp}"
             : settings.body_standard || "Valor: R$ {precoLoja}";
@@ -1407,17 +1550,21 @@
               .replace("{precoApp}", pApp) + "\n\n";
           msg += settings.closing || "";
 
+          // Abre o WhatsApp
           window.open(
             `https://wa.me/55${app.currentClient.phone}?text=${encodeURIComponent(msg)}`,
           );
 
-          // Registra Logs
           const nowISO = new Date().toISOString();
+
+          // 1. ATUALIZA BANCO
+          // Atualiza data do contato
           await _supabase
             .from("clients")
             .update({ last_contact_at: nowISO })
             .eq("id", app.currentClient.id);
 
+          // Log de Sistema
           await _supabase.from("system_logs").insert({
             attendant_name: currentUser,
             client_name: app.currentClient.name,
@@ -1426,21 +1573,35 @@
             message_type: useAppPrice ? "Promoção" : "Normal",
           });
 
+          // Histórico do Cliente
           await _supabase.from("client_history").insert({
             client_id: app.currentClient.id,
-            description: `${new Date().toLocaleDateString("pt-BR")} - ${product}: ${useAppPrice ? "Oferta App R$" + pApp : "Aviso R$" + pStore}`,
+            description: `${new Date().toLocaleDateString("pt-BR")} - ${product} - ${useAppPrice ? "Oferta App: R$" + pApp : "Preço Loja: R$" + pStore}`,
           });
 
-          // Atualiza visualmente
-          const localClient = state.clients.find(
+          // 2. ATUALIZA MEMÓRIA LOCAL (Crucial para a lista atualizar sem recarregar)
+          const localClientIndex = state.clients.findIndex(
             (c) => c.id === app.currentClient.id,
           );
-          if (localClient) localClient.last_contact_at = nowISO;
+          if (localClientIndex >= 0) {
+            state.clients[localClientIndex].last_contact_at = nowISO;
+          }
+
+          // 3. FORÇA A ATUALIZAÇÃO DA TELA (O Pulo do Gato)
+          // Verifica o que está escrito no Select OU na Busca
+          const selectVal = document.getElementById("reposition-select").value;
+          const searchVal = document.getElementById("reposition-search").value;
+
+          // Se tiver valor no Select, usa ele. Se não, usa o da Busca.
+          const termToRefresh = selectVal ? selectVal : searchVal;
+
+          if (termToRefresh) {
+            app.filterInterestedClients(termToRefresh);
+          }
 
           app.closeModal("modal-inform");
-          app.showToast("Registrado!", "success");
+          app.showToast("Data atualizada!", "success");
         },
-
         // =============================================================
         // 5. GESTÃO DE PRODUTOS
         // =============================================================
@@ -1454,6 +1615,7 @@
         },
 
         // Alterna entre mostrar todos os produtos ou só os destaques no datalist
+        // ALTERNA ENTRE "TODOS" E "PRIORIDADES" NO DATALIST
         toggleProductMode: () => {
           const showAll = document.getElementById(
             "toggle-all-products",
@@ -1461,25 +1623,30 @@
           const datalist = document.getElementById("products-datalist");
           const input = document.getElementById("form-interest");
 
+          // Reseta alertas
           document.getElementById("new-prod-alert").style.display = "none";
-          datalist.innerHTML = "";
+          datalist.innerHTML = ""; // Limpa a lista atual
 
           let list = state.products || [];
+
           if (showAll) {
+            // MODO: TODOS OS PRODUTOS (Para cadastrar novos ou buscar raros)
             list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-            input.placeholder = "Pesquise ou Digite Novo...";
+            input.placeholder = "Digite para buscar ou criar...";
           } else {
+            // MODO PADRÃO: APENAS PRIORIDADES (Carrega rápido)
             list = list
               .filter((p) => p.is_priority)
               .sort((a, b) => a.name.localeCompare(b.name));
-            input.placeholder = "Selecione Destaque...";
+            input.placeholder = "Selecione uma prioridade...";
           }
 
+          // Preenche o datalist
           list.forEach((p) => {
-            datalist.innerHTML += `<option value="${p.name}">${showAll && p.is_priority ? "★" : ""}</option>`;
+            // O value é o que aparece na lista
+            datalist.innerHTML += `<option value="${p.name}"></option>`;
           });
         },
-
         // Verifica se o produto digitado é novo
         checkNewProductInput: () => {
           const showAll = document.getElementById(
@@ -1775,17 +1942,33 @@
           });
         },
 
+        // 2. ALTERAR PRIORIDADE (Toggle) - COM ATUALIZAÇÃO IMEDIATA DO DATALIST
         togglePriority: async (id) => {
-          const p = state.products.find((x) => x.id === id);
-          await _supabase
-            .from("products")
-            .update({ is_priority: !p.is_priority })
-            .eq("id", id);
-          p.is_priority = !p.is_priority;
-          app.renderSettingsPriority();
-          app.renderRepositionSelect();
-        },
+          const prod = state.products.find((p) => p.id === id);
+          if (!prod) return;
 
+          const newVal = !prod.is_priority;
+
+          // Atualiza no banco
+          const { error } = await _supabase
+            .from("products")
+            .update({ is_priority: newVal })
+            .eq("id", id);
+
+          if (error) {
+            app.showToast("Erro ao atualizar prioridade.", "error");
+          } else {
+            // Atualiza estado local
+            prod.is_priority = newVal;
+
+            // Atualiza as interfaces visuais
+            app.renderSettingsPriority(); // Atualiza a lista visual nos Ajustes
+            app.renderRepositionSelect(); // Atualiza o select da aba Reposição
+
+            // --- CORREÇÃO: FORÇA A ATUALIZAÇÃO DA LISTA DE SUGESTÕES DO CLIENTE ---
+            app.toggleProductMode();
+          }
+        },
         renderSettingsClients: () => {
           const term = document
             .getElementById("search-client-settings")
@@ -2007,10 +2190,24 @@
         },
 
         // Event Listeners de UI
+        // INPUT DE BUSCA NA REPOSIÇÃO (Inteligente)
         onRepositionSearchInput: () => {
-          app.filterInterestedClients(
-            document.getElementById("reposition-search").value,
-          );
+          const searchVal = document.getElementById("reposition-search").value;
+          const selectVal = document.getElementById("reposition-select").value;
+
+          // Se tiver algo digitado, usa o que foi digitado.
+          if (searchVal.trim() !== "") {
+            app.filterInterestedClients(searchVal);
+          }
+          // Se apagou o texto (vazio)...
+          else {
+            // ...verifica se tem algo selecionado no combo box.
+            if (selectVal) {
+              app.filterInterestedClients(selectVal); // Mostra o do Select
+            } else {
+              app.filterInterestedClients(""); // Mostra "Selecione..." (nada)
+            }
+          }
         },
         onRepositionSelectChange: () => {
           const val = document.getElementById("reposition-select").value;
@@ -2044,8 +2241,75 @@
             v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "$1 $2-$3");
           else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, "$1 $2");
           input.value = v;
+        }, // FORMATA STRING DE TELEFONE (Para exibição: 66 99999-9999)
+        formatPhoneString: (phone) => {
+          if (!phone) return "";
+          let v = phone.replace(/\D/g, ""); // Remove letras/símbolos
+          if (v.length > 11) v = v.substring(0, 11);
+
+          // Aplica a máscara se tiver tamanho suficiente
+          if (v.length > 7) {
+            return v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "$1 $2-$3");
+          } else if (v.length > 2) {
+            return v.replace(/^(\d{2})(\d+)/, "$1 $2");
+          }
+          return v; // Retorna original se for muito curto
         },
         unmaskPhone: (v) => v.replace(/\D/g, ""),
+        // MÁSCARA DE MOEDA (R$ 1.234,56)
+        // 1. MÁSCARA DE MOEDA (Input: 1234 -> Output: 12,34)
+        maskCurrency: (input) => {
+          // Pega apenas os números digitados
+          let value = input.value.replace(/\D/g, "");
+
+          // Se estiver vazio, limpa e sai
+          if (value === "") {
+            input.value = "";
+            if (input.id === "price-store") {
+              document.getElementById("price-app").value = "";
+            }
+            return;
+          }
+
+          // Converte para centavos (divide por 100)
+          const floatVal = parseFloat(value) / 100;
+
+          // Formata para o padrão brasileiro (R$ 1.234,56)
+          input.value = floatVal.toLocaleString("pt-BR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+
+          // Se for o campo da loja, dispara o cálculo do desconto
+          if (input.id === "price-store") {
+            app.calculateDiscount();
+          }
+        },
+
+        // 2. CÁLCULO DE DESCONTO (Lê o formato R$ e calcula)
+        calculateDiscount: () => {
+          const storeInput = document.getElementById("price-store");
+          const appInput = document.getElementById("price-app");
+          const percent = state.settings?.discount_percent || 0;
+
+          // Limpa a formatação para fazer a conta (1.200,50 -> 1200.50)
+          // Remove pontos de milhar e troca vírgula por ponto
+          let rawVal = storeInput.value.replace(/\./g, "").replace(",", ".");
+          let price = parseFloat(rawVal);
+
+          if (!isNaN(price) && price > 0) {
+            const discount = price * (percent / 100);
+            const final = price - discount;
+
+            // Formata o resultado de volta para o padrão brasileiro e joga no input
+            appInput.value = final.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          } else {
+            appInput.value = "";
+          }
+        },
 
         // Helpers de Modal Cliente
         openClientModal: () => {
@@ -2057,31 +2321,53 @@
           app.checkPhoneBlur();
           document.getElementById("modal-client").classList.add("open");
         },
+        // RESETAR FORMULÁRIO (Ao abrir modal)
         resetClientForm: () => {
           document.getElementById("form-name").value = "";
           document.getElementById("form-phone").value = "";
           document.getElementById("form-interest").value = "";
+
+          // Reseta o switch "Novo?" para desligado
+          document.getElementById("toggle-all-products").checked = false;
+
           app.tempInterests = [];
           app.renderTags();
+
           document.getElementById("phone-alert").style.display = "none";
           document.getElementById("new-prod-alert").style.display = "none";
+
           app.editingClientId = null;
           document.getElementById("modal-title").innerText = "Novo";
           document.getElementById("btn-save-client").innerHTML =
             '<i class="bi bi-check-lg"></i> Salvar';
           document.getElementById("btn-save-client").style.background =
             "var(--primary)";
+
+          // --- CORREÇÃO: CARREGA A LISTA DE PRIORIDADES IMEDIATAMENTE ---
+          app.toggleProductMode();
         },
+        // VERIFICA SE O TELEFONE JÁ EXISTE (Prepara Edição)
         checkPhoneBlur: () => {
-          const raw = app.unmaskPhone(
-            document.getElementById("form-phone").value,
-          );
-          const exists = state.clients.find((c) => c.phone === raw);
+          const phoneInput = document.getElementById("form-phone");
+          const rawPhone = app.unmaskPhone(phoneInput.value);
+
+          if (!rawPhone) return;
+
+          // Procura no estado local
+          const exists = state.clients.find((c) => c.phone === rawPhone);
 
           if (exists) {
+            // Cliente encontrado! Muda o modal para o modo "Editar"
             app.editingClientId = exists.id;
             app.tempInterests = [...(exists.interests || [])];
+
             app.renderTags();
+
+            // --- CORREÇÃO: APLICA A MÁSCARA NO CAMPO VISUALMENTE ---
+            phoneInput.value = app.formatPhoneString(exists.phone);
+            // -------------------------------------------------------
+
+            // Ajustes Visuais
             document.getElementById("phone-alert").style.display = "block";
             document.getElementById("modal-title").innerText = "Editar";
             document.getElementById("btn-save-client").innerHTML =
@@ -2089,7 +2375,17 @@
             document.getElementById("btn-save-client").style.background =
               "var(--secondary)";
             document.getElementById("form-name").value = exists.name;
+
             app.showToast("Cliente encontrado.", "info");
+
+            // Carrega a lista de prioridades
+            document.getElementById("toggle-all-products").checked = false;
+            app.toggleProductMode();
+          } else if (app.editingClientId) {
+            // Se mudou para um número novo, reseta
+            const currentPhone = phoneInput.value;
+            app.resetClientForm();
+            document.getElementById("form-phone").value = currentPhone;
           }
         },
         renderTags: () => {
