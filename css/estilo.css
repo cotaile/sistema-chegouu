@@ -703,12 +703,22 @@ input:checked + .slider:before {
 /* ... outros estilos ... */
 
 /* LISTAGEM DE CLIENTES E REPOSIÇÃO (Igual Ajustes) */
-#clients-list,
-#reposition-list {
+#clients-list {
   max-height: 65vh; /* Define altura máx de 65% da tela */
   overflow-y: auto; /* Cria o scroll se passar disso */
   padding-right: 5px; /* Espaço para a barra */
   padding-bottom: 80px; /* Espaço para não cobrir o último item com o botão flutuante */
+
+  /* Opcional: Se quiser a borda igual a dos ajustes, descomente abaixo: */
+  /* border: 1px solid var(--border); */
+  /* border-radius: 8px; */
+  /* background: #fff; */
+}
+
+#reposition-list {
+  max-height: 40vh; /* Define altura máx de 65% da tela */
+  overflow-y: auto; /* Cria o scroll se passar disso */
+  padding-right: 5px; /* Espaço para a barra */
 
   /* Opcional: Se quiser a borda igual a dos ajustes, descomente abaixo: */
   /* border: 1px solid var(--border); */
@@ -731,4 +741,53 @@ input:checked + .slider:before {
 #reposition-list::-webkit-scrollbar-thumb {
   background-color: #cbd5e1;
   border-radius: 4px;
+}
+
+/*TELA INICIAL*/
+/* ESTILO DA TELA DE LOGIN (Compacta e Centralizada) */
+#login-screen {
+  background-color: #f8fafc; /* Fundo cinza bem claro */
+}
+
+.login-card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Sombra suave */
+  width: 100%;
+  max-width: 280px; /* Largura bem compacta */
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Espaço entre elementos */
+}
+
+.login-input-compact {
+  width: 100%;
+  padding: 10px 12px; /* Padding reduzido */
+  font-size: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.login-input-compact:focus {
+  border-color: var(--primary);
+}
+
+.login-btn-compact {
+  width: 100%;
+  padding: 10px;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-btn-compact:hover {
+  opacity: 0.9;
 }
