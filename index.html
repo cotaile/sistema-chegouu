@@ -1497,7 +1497,7 @@
                                 </div>
                             </div>
                             <div style="display:flex; gap:5px;">
-                                <button class="btn-icon-sm" onclick="app.showHistory(${c.id})"><i class="bi bi-clock-history"></i></button>
+                                <button class="btn-icon-sm" onclick="app.showHistory(${c.id}, '${matchedInterest}')"><i class="bi bi-clock-history"></i></button>
                                 <button class="btn-icon-sm" onclick="app.openInform(${c.id}, '${matchedInterest}')" style="color:var(--primary); border-color:var(--primary);"><i class="bi bi-whatsapp"></i></button>
                             </div>
                         </div>`;
@@ -2408,25 +2408,46 @@
           document.getElementById("form-interest").value = "";
           document.getElementById("form-interest").focus();
         },
-        showHistory: async (id) => {
-          document.getElementById("history-container").innerHTML =
-            "Carregando...";
+        // MOSTRAR HISTÓRICO (Filtrado pelo produto selecionado)
+        showHistory: async (id, productName = null) => {
+          const div = document.getElementById("history-container");
+          div.innerHTML =
+            "<p style='text-align:center; padding:20px;'>Carregando...</p>";
           document.getElementById("modal-history").classList.add("open");
-          const { data } = await _supabase
+
+          // Busca no banco o histórico do cliente
+          let query = _supabase
             .from("client_history")
             .select("*")
             .eq("client_id", id)
             .order("created_at", { ascending: false });
-          const div = document.getElementById("history-container");
+
+          // Se o banco suportar busca por texto nativa, ele já filtra aqui
+          if (productName) {
+            query = query.ilike("description", `%${productName}%`);
+          }
+
+          const { data } = await query;
           div.innerHTML = "";
-          if (!data || data.length === 0)
-            div.innerHTML =
-              "<p style='text-align:center;color:#999'>Vazio.</p>";
-          else
-            data.forEach(
-              (h) =>
-                (div.innerHTML += `<div class="history-entry">${h.description}</div>`),
+
+          // Aplica um filtro local extra para garantir (caso haja diferenças de maiúsculas/minúsculas)
+          let finalData = data || [];
+          if (productName && finalData.length > 0) {
+            finalData = finalData.filter((h) =>
+              h.description.toLowerCase().includes(productName.toLowerCase()),
             );
+          }
+
+          // Renderiza na tela
+          if (!finalData || finalData.length === 0) {
+            div.innerHTML = `<p style='text-align:center; color:#999; margin-top:20px;'>
+                    Nenhum envio registrado para <strong>${productName || "este cliente"}</strong>.
+                 </p>`;
+          } else {
+            finalData.forEach((h) => {
+              div.innerHTML += `<div class="history-entry">${h.description}</div>`;
+            });
+          }
         },
       };
 
